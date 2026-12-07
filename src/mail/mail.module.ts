@@ -3,7 +3,7 @@ import { MailService } from './mail.service.js';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { dirname, join} from 'node:path';
-import { EjsAdapter } from '@nestjs-modules/mailer/adapters/ejs.adapter.js';
+import { EjsAdapter } from '@nestjs-modules/mailer/adapters/ejs.adapter';
 import { fileURLToPath } from 'node:url';
 
 const __filename=fileURLToPath(import.meta.url)
