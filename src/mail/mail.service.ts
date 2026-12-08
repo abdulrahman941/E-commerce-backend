@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { createTransport } from 'nodemailer';
-import ejs from 'ejs';
-import { join } from 'node:path';
 
 @Injectable()
 export class MailService {
@@ -11,25 +9,21 @@ export class MailService {
     auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS },
   });
 
-  async sendMail(opts: {
-    to: string;
-    subject: string;
-    template: string;
-    context?: object;
-  }) {
-    const html = await ejs.renderFile(
-      join(process.cwd(), 'templates', `${opts.template}.ejs`),
-      opts.context ?? {},
-    );
+  async sendVerificationOtp(email: string, otp: string | number) {
     await this.transporter.sendMail({
       from: process.env.MAIL_FROM,
-      to: opts.to,
-      subject: opts.subject,
-      html,
+      to: email,
+      subject: 'Verify your email',
+      html: `
+        <div style="font-family:Arial,sans-serif">
+          <h2>Email verification</h2>
+          <p>Your verification code is:</p>
+          <h1 style="letter-spacing:4px">${otp}</h1>
+          <p>This code expires soon. If you didn't request it, ignore this email.</p>
+        </div>`,
     });
   }
 }
-
 
 
 
