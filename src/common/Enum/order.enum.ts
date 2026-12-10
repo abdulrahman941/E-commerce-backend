@@ -3,4 +3,13 @@ export enum OrderStatusEnum {
   PAID = 'PAID',
   SHIPPED = 'SHIPPED',
   CANCELED = 'CANCELED',
+  PROCESSING='PROCESSING'
+}
+export enum PaymentMethodEnum {
+  CASH = 'CASH',
+  CARD = 'CARD',
+  WALLET = 'WALLET',
+  BANK_TRANSFER = 'BANK_TRANSFER',
+  INSTAPAY = 'INSTAPAY',
+  INSTALLMENTS = 'INSTALLMENTS',
 }

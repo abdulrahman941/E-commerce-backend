@@ -18,6 +18,7 @@ import { CartModule } from './cart/cart.module.js';
 import { ReviewModule } from './review/review.module.js';
 import { CouponModule } from './coupon/coupon.module.js';
 import { OrdersModule } from './orders/orders.module.js';
+import { PaymentService } from './common/services/payment/payment.service.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -55,7 +56,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   ],
  
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, PaymentService],
 })
 export class AppModule  implements NestModule{
   configure(consumer: MiddlewareConsumer) {

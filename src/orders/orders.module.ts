@@ -9,10 +9,11 @@ import { OrderModel } from '../Database/models/order.model.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { tokenService } from '../common/services/token.services.js';
 import { JwtService } from '@nestjs/jwt';
+import { PaymentService } from '../common/services/payment/payment.service.js';
 
 @Module({
   imports:[UserModel,CartModel,ProductModel,CouponModel,OrderModel,AuthModule],
   controllers: [OrdersController],
-  providers: [OrdersService,tokenService,JwtService],
+  providers: [OrdersService,tokenService,JwtService,PaymentService],
 })
 export class OrdersModule {}

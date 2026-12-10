@@ -6,18 +6,22 @@ import { HOrderDocument, Order } from '../Database/models/order.model.js';
 import { Cart, HCartDocument } from '../Database/models/cart.model.js';
 import { HProductDocument, Product } from '../Database/models/product.model.js';
 import { Coupon, HCouponDocument } from '../Database/models/coupon.model.js';
-import { OrderStatusEnum } from '../common/Enum/order.enum.js';
+import { OrderStatusEnum, PaymentMethodEnum } from '../common/Enum/order.enum.js';
+import type { HUserDocument } from '../Database/models/user.model.js';
+import { PaymentService } from '../common/services/payment/payment.service.js';
+import Stripe from 'stripe';
 
 @Injectable()
 export class OrdersService {
   constructor(@InjectModel(Order.name)private readonly _orderModel:Model<HOrderDocument>,
   @InjectModel(Cart.name)private readonly _cartModel:Model<HCartDocument>,
   @InjectModel(Product.name)private readonly _productModel:Model<HProductDocument>,
-  @InjectModel(Coupon.name)private readonly _couponModel:Model<HCouponDocument>
+  @InjectModel(Coupon.name)private readonly _couponModel:Model<HCouponDocument>,
+  private readonly paymentService:PaymentService
 
 ){}
   
- async createOrder(createOrderDto: CreateOrderDto, userId: Types.ObjectId) {
+ async createOrder(createOrderDto: CreateOrderDto,userId: Types.ObjectId) {
   // 1- Fetch user cart
   const cart = await this._cartModel.findOne({ user: userId.toString() });
   if (!cart || cart.items.length === 0) {
@@ -59,7 +63,7 @@ const finalTotal=calculatedSubTotal-discountAmount
 if(targetCoupon){
   await this._couponModel.findByIdAndUpdate(targetCoupon._id,{$inc:{usedCount:1},$push:{usedBy:userId}})
 }
-const order=new this._orderModel({user:userId,items:orderItems,subTotal:calculatedSubTotal,discountAmount,finalTotal,shippingAddress:createOrderDto.shippingAddress,AppliedCoupon:targetCoupon?._id||null,status:OrderStatusEnum.PENDING})
+const order=new this._orderModel({user:userId,items:orderItems,subTotal:calculatedSubTotal,discountAmount,finalTotal,shippingAddress:createOrderDto.shippingAddress,AppliedCoupon:targetCoupon?._id||null,status:OrderStatusEnum.PENDING,paymentMethod:PaymentMethodEnum})
 await order.save()
 cart.items=[]
 cart.totalPrice=0
@@ -67,4 +71,36 @@ await cart.save()
 return order
 
 }
+
+async createCheckoutSession(orderId:Types.ObjectId,userId:Types.ObjectId):Promise<Stripe.Checkout.Session>{
+  const order=await this._orderModel.findOne({
+    _id:orderId,
+    user:userId,
+    status:OrderStatusEnum.PROCESSING,
+    paymentMethod:PaymentMethodEnum.CARD,
+  }).populate([{path:'user'},{path:'cart'},{path:'coupon'}])
+  if(!order)throw new NotFoundException("order not found")
+  const amount=order.finalTotal ?? order.subTotal ?? 0
+  const line_items=[{
+    price_data:{
+      currency:"egp",
+      product_data:{
+        name:`Order ${(order.user as unknown as HUserDocument).firstName} `,
+        descreption:`payment for order on address ${order.shippingAddress}`
+      },
+      unit_amount:amount*100,
+    },
+    quantity:1,
+  }]
+  const session=await this.paymentService.checkoutSession({
+    customer_email:(order.user as unknown as HUserDocument).email,
+    line_items:line_items,
+    mode:"payment",
+    discounts:[],
+    metadata:{orderId:orderId.toString()},
+  })
+  return session
+}
+
+
 }

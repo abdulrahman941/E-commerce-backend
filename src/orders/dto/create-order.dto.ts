@@ -1,4 +1,5 @@
 import { IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { RoleEnum } from "../../common/Enum/user.enum.js";
 
 export class CreateOrderDto {
     @IsString()
@@ -7,5 +8,6 @@ export class CreateOrderDto {
     @IsString()
     @IsOptional()
     AppliedCoupon?:string
+    paymentMethod:RoleEnum
 }
 
