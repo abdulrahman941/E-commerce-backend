@@ -10,6 +10,8 @@ import type{ Request } from 'express';
 import { Types } from 'mongoose';
 import { ParseMongoIdPipe } from '../common/pipes/parse-mongo-id.pipe.js';
 import { DeleteProductResponse } from '../common/interfaces/Delete.js';
+import { AuthorizationGuard } from '../common/gaurds/roles.guard.js';
+import { RoleEnum } from '../common/Enum/user.enum.js';
 const memoryImageOptions = {
   storage: memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
@@ -31,7 +33,7 @@ export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
   @Post()
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
   @UseInterceptors(FilesInterceptor("files",10,memoryImageOptions))
   async create(@Body() createProductDto: CreateProductDto,@Req() req:Request,@UploadedFiles()files:Express.Multer.File[],) {
     if(!files)throw new BadRequestException("product image must be required")
@@ -54,7 +56,7 @@ export class ProductController {
   }
 
   @Patch(':id')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
 @UseInterceptors(FilesInterceptor('files', 10, memoryImageOptions))
 async update(
   @Param('id',ParseMongoIdPipe) id:Types.ObjectId,

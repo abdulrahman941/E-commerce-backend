@@ -9,6 +9,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { fileValidation, uploadBufferToCloudinary } from '../common/utils/multer.utils.js';
 import { DeleteCategoryResponse } from '../common/interfaces/Delete.js';
+import { AuthorizationGuard } from '../common/gaurds/roles.guard.js';
+import { RoleEnum } from '../common/Enum/user.enum.js';
 
 const memoryImageOptions = {
   storage: memoryStorage(),
@@ -26,7 +28,7 @@ const memoryImageOptions = {
 };
 
 @Controller('category')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 

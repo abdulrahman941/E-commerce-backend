@@ -9,6 +9,8 @@ import { Types } from 'mongoose';
 import type { Request } from 'express';
 import { AuthGuard } from '../common/gaurds/auth.guard.js';
 import { DeleteBrandResponse } from '../common/interfaces/Delete.js';
+import { AuthorizationGuard } from '../common/gaurds/roles.guard.js';
+import { RoleEnum } from '../common/Enum/user.enum.js';
 
 const memoryImageOptions = {
   storage: memoryStorage(),
@@ -25,13 +27,13 @@ const memoryImageOptions = {
   },
 };
 
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
 @Controller('brand')
 export class BrandController {
   constructor(private readonly brandService: BrandService) {}
 
   // TODO: أضف RolesGuard هنا لو محتاج تتحقق من صلاحية الأدمن
-   @Post()
+  @Post()
    @UseInterceptors(FileInterceptor('file', memoryImageOptions))
    async create(
      @UploadedFile() file: Express.Multer.File,

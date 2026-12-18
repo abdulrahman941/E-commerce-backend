@@ -5,9 +5,11 @@ import { UpdateCouponDto } from './dto/update-coupon.dto.js';
 import type { Request } from 'express';
 import { Types } from 'mongoose';
 import { AuthGuard } from '../common/gaurds/auth.guard.js';
+import { AuthorizationGuard } from '../common/gaurds/roles.guard.js';
+import { RoleEnum } from '../common/Enum/user.enum.js';
 
 @Controller('coupon')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
 export class CouponController {
   constructor(private readonly couponService: CouponService) {}
 

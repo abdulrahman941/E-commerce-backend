@@ -7,9 +7,11 @@ import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import type{ Request } from 'express';
 import type{ HUserDocument } from '../Database/models/user.model.js';
 import Stripe from 'stripe';
+import { AuthorizationGuard } from '../common/gaurds/roles.guard.js';
+import { RoleEnum } from '../common/Enum/user.enum.js';
 
 @Controller('orders')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.USER,RoleEnum.ADMIN]))
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 

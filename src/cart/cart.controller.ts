@@ -4,9 +4,11 @@ import { AuthGuard } from '../common/gaurds/auth.guard.js';
 import type { Request } from 'express';
 import { AddToCartDto } from './dto/create-cart.dto.js';
 import { Types } from 'mongoose';
+import { AuthorizationGuard } from '../common/gaurds/roles.guard.js';
+import { RoleEnum } from '../common/Enum/user.enum.js';
 
 @Controller('cart')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.USER,RoleEnum.ADMIN]))
 export class CartController {
   constructor(private readonly cartService: CartService) {}
 
