@@ -32,7 +32,7 @@ export class ProductService {
   }
 
   async findOne(id:Types.ObjectId):Promise<HProductDocument> {
-    const product=await this._productModel.findById(id).populate("brand category createdBy","-password")
+    const product=await this._productModel.findById(id).populate("brand category createdBy review","-password rating")
     if(!product)throw new BadRequestException("Product not found")
     return product
   }
