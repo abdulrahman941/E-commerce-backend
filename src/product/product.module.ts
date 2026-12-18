@@ -8,6 +8,7 @@ import { UserModel } from '../Database/models/user.model.js';
 import { CategoryModel } from '../Database/models/category.model.js';
 import { ProductModel } from '../Database/models/product.model.js';
 import { BrandModel } from '../Database/models/brand.model.js';
+import { ReviewModel } from '../Database/models/review.model.js';
 
 @Module({
   imports:[AuthModule,UserModel,CategoryModel,ProductModel,BrandModel],

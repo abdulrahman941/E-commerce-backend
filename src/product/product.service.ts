@@ -7,6 +7,7 @@ import { HProductDocument, Product } from '../Database/models/product.model.js';
 import { Category, HCategoryDocument } from '../Database/models/category.model.js';
 import { Brand, HBrandDocument } from '../Database/models/brand.model.js';
 import { DeleteProductResponse } from '../common/interfaces/Delete.js';
+import { HReviewDocument, Review } from '../Database/models/review.model.js';
 
 @Injectable()
 export class ProductService {
@@ -32,7 +33,7 @@ export class ProductService {
   }
 
   async findOne(id:Types.ObjectId):Promise<HProductDocument> {
-    const product=await this._productModel.findById(id).populate("brand category createdBy review","-password rating")
+    const product=await this._productModel.findById(id).populate("brand category createdBy","-password")
     if(!product)throw new BadRequestException("Product not found")
     return product
   }

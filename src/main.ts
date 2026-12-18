@@ -17,6 +17,10 @@ async function bootstrap() {
     transform: true,
   }),
 );
+app.enableCors({
+  origin: ['http://localhost:3000', 'https://e-commerce-backend-one-lovat.vercel.app'],
+  credentials: true,
+});
   app.useGlobalInterceptors(new TransformInterceptor(),new LoggerInterceptor()),
 
   await app.listen(Number(process.env.PORT),()=>{
