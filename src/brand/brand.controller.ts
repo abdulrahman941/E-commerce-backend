@@ -27,13 +27,13 @@ const memoryImageOptions = {
   },
 };
 
-@UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
 @Controller('brand')
 export class BrandController {
   constructor(private readonly brandService: BrandService) {}
 
   // TODO: أضف RolesGuard هنا لو محتاج تتحقق من صلاحية الأدمن
   @Post()
+  @UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
    @UseInterceptors(FileInterceptor('file', memoryImageOptions))
    async create(
      @UploadedFile() file: Express.Multer.File,
@@ -63,6 +63,7 @@ export class BrandController {
   }
   
   @Patch(':id')
+  @UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
   @UseInterceptors(FileInterceptor('file', memoryImageOptions))
  async update(@Param('id') id: Types.ObjectId, @Body() updateBrandDto: UpdateBrandDto,@UploadedFile() file:Express.Multer.File) {
      const result: any = await uploadBufferToCloudinary(file.buffer, 'categories');
@@ -72,6 +73,7 @@ export class BrandController {
   }
 
   @Delete(':id')
+  @UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
   remove(@Param('id') id: string): Promise<DeleteBrandResponse> {
     return this.brandService.remove(id);
   }

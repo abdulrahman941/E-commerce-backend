@@ -28,12 +28,12 @@ const memoryImageOptions = {
 };
 
 @Controller('category')
-@UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
   // TODO: أضف RolesGuard هنا لو محتاج تتحقق من صلاحية الأدمن
   @Post()
+  @UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
   @UseInterceptors(FileInterceptor('file', memoryImageOptions))
   async create(
     @UploadedFile() file: Express.Multer.File,
@@ -63,6 +63,7 @@ export class CategoryController {
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
   @UseInterceptors(FileInterceptor('file', memoryImageOptions))
   async update(@UploadedFile() file: Express.Multer.File,
   @Param('id') id: string, @Body() updateCategoryDto: UpdateCategoryDto) {
@@ -77,6 +78,7 @@ export class CategoryController {
   }
 
   @Delete(':id')
+  @UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.ADMIN]))
   remove(@Param('id') id: string): Promise<DeleteCategoryResponse> {
     return this.categoryService.remove(id);
   }
