@@ -30,6 +30,8 @@ export class User{
     password:string
     @Prop({type:String,enum:{values:Object.values(GenderEnum),message:`{VALUE} is not a valid gender`},default:GenderEnum.MALE})
     gender:string
+    @Prop({type:String})
+    phone:string
     @Prop({type:String,enum:{values:Object.values(RoleEnum),message:`{VALUE} is not a valid role`},default:RoleEnum.USER})
     role:string
     @Prop({Type:String})

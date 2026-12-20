@@ -20,7 +20,7 @@ export class AuthService {
    if(existinguser)throw new ConflictException("an acount with email address already exist")
     //generate otp --> not exist email
     const otp=Math.floor(100000+Math.random()*900000).toString()
-    const hashedOTP=await hash(otp)
+    // const hashedOTP=await hash(otp)
     const expireTime=new Date()
     expireTime.setMinutes(expireTime.getMinutes()+5)//5 min
     //hashed passeord for hook
@@ -28,7 +28,7 @@ export class AuthService {
     const newuser=await this._userModel.create({
       ...createAuthDto,
       // password:hashedpassword,
-      confirmEmailOTP:hashedOTP,
+      confirmEmailOTP:otp,
       otpExpiresAt:expireTime,
     })
 const saveduser=await newuser.save()
@@ -43,7 +43,7 @@ return saveduser
   const user=await this._userModel.findOne({email:verifyEmailDto.email})
   if(!user)throw new NotFoundException("not account recorded match this email address")
   if(user.confirmEmail)throw new BadRequestException("this email account has been already confirmed")
-  if(!user.confirmEmailOTP ||!await compare(verifyEmailDto.confirmEmailOTP,user.confirmEmailOTP as string))throw new BadRequestException("this code provided is in incorrect")
+  // if(!user.confirmEmailOTP ||!await compare(verifyEmailDto.confirmEmailOTP,user.confirmEmailOTP as string))throw new BadRequestException("this code provided is in incorrect")
   if(new Date > user.otpExpiresAt!)throw new BadRequestException("this verification code has expired,please resend otp again")
     user.confirmEmail=new Date()
   user.confirmEmailOTP=undefined

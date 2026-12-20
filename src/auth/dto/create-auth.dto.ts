@@ -1,5 +1,5 @@
 import { Transform } from "class-transformer";
-import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length } from "class-validator";
+import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length, Matches } from "class-validator";
 import { GenderEnum, RoleEnum } from "../../common/Enum/user.enum.js";
 
 export class CreateAuthDto {
@@ -21,6 +21,12 @@ export class CreateAuthDto {
     @IsEnum(GenderEnum,{message:"provided value is not gender value"})
     @IsOptional()
     gender?:GenderEnum
+    @IsString()
+    @IsNotEmpty({ message: "please enter the phone number" })
+    @Matches(/^(?:\+20|0)?1[0125]\d{8}$/, {
+    message: "enter the correct Egyptian number forexample:01011111111",
+  })
+    phone:string
 
     @IsEnum(RoleEnum,{message:"provided value is not role value"})
     @IsOptional()
