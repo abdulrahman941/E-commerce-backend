@@ -57,10 +57,10 @@ return {message:"your email address has been successfully verified"}
   if(!user)throw new NotFoundException("not account recorded match this email address")
   if(user.confirmEmail)throw new BadRequestException("this email account has been already confirmed")
     const otp=Math.floor(100000+Math.random()*900000).toString()
-    const hashedOTP=await hash(otp)
+    // const hashedOTP=await hash(otp)
     const newexpireTime=new Date()
     newexpireTime.setMinutes(newexpireTime.getMinutes()+5)//5 min
-    user.confirmEmailOTP=hashedOTP
+    user.confirmEmailOTP=otp
     user.otpExpiresAt=newexpireTime
     await user.save()
     await this._mailService.sendVerificationOtp(user.email,otp)
