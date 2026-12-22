@@ -1,5 +1,7 @@
-import { IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import { RoleEnum } from "../../common/Enum/user.enum.js";
+import { PaymentMethodEnum } from "../../common/Enum/order.enum.js";
+import { Prop } from "@nestjs/mongoose";
 
 export class CreateOrderDto {
     @IsString()
@@ -8,6 +10,8 @@ export class CreateOrderDto {
     @IsString()
     @IsOptional()
     AppliedCoupon?:string
-    paymentMethod:RoleEnum
+    @IsEnum(PaymentMethodEnum)
+   @IsNotEmpty()
+   paymentMethod: PaymentMethodEnum;
 }
 

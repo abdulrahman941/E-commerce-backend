@@ -63,7 +63,11 @@ const finalTotal=calculatedSubTotal-discountAmount
 if(targetCoupon){
   await this._couponModel.findByIdAndUpdate(targetCoupon._id,{$inc:{usedCount:1},$push:{usedBy:userId}})
 }
-const order=new this._orderModel({user:userId,items:orderItems,subTotal:calculatedSubTotal,discountAmount,finalTotal,shippingAddress:createOrderDto.shippingAddress,AppliedCoupon:targetCoupon?._id||null,status:OrderStatusEnum.PENDING,paymentMethod:PaymentMethodEnum})
+const order=new this._orderModel({user:userId,items:orderItems,subTotal:calculatedSubTotal,discountAmount,finalTotal,shippingAddress:createOrderDto.shippingAddress,AppliedCoupon:targetCoupon?._id||null,status: createOrderDto.paymentMethod === PaymentMethodEnum.CASH 
+    ? OrderStatusEnum.PROCESSING
+    : OrderStatusEnum.PENDING, // أو حالة تانية لو فيزا زي AWAITING_PAYMENT
+  paymentMethod: createOrderDto.paymentMethod,})
+  console.log('order before save:', order.toObject(), 'paths:', Object.keys(this._orderModel.schema.paths));
 await order.save()
 cart.items=[]
 cart.totalPrice=0
@@ -76,9 +80,9 @@ async createCheckoutSession(orderId:Types.ObjectId,userId:Types.ObjectId):Promis
   const order=await this._orderModel.findOne({
     _id:orderId,
     user:userId,
-    status:OrderStatusEnum.PROCESSING,
+    status:OrderStatusEnum.PENDING,
     paymentMethod:PaymentMethodEnum.CARD,
-  }).populate([{path:'user'},{path:'cart'},{path:'coupon'}])
+  }).populate([{path:'user'},{path:'AppliedCoupon'}])
   if(!order)throw new NotFoundException("order not found")
   const amount=order.finalTotal ?? order.subTotal ?? 0
   const line_items=[{
@@ -86,7 +90,7 @@ async createCheckoutSession(orderId:Types.ObjectId,userId:Types.ObjectId):Promis
       currency:"egp",
       product_data:{
         name:`Order ${(order.user as unknown as HUserDocument).firstName} `,
-        descreption:`payment for order on address ${order.shippingAddress}`
+        description:`payment for order on address ${order.shippingAddress}`
       },
       unit_amount:amount*100,
     },

@@ -1,6 +1,6 @@
 import { MongooseModule, Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument, Types ,Schema as mongooseSchema} from "mongoose";
-import { OrderStatusEnum } from "../../common/Enum/order.enum.js";
+import { OrderStatusEnum, PaymentMethodEnum } from "../../common/Enum/order.enum.js";
 
 @Schema({_id:false})
 export class OrderItem{
@@ -35,6 +35,12 @@ export class Order{
     shippingAddress:string
     @Prop({type:mongooseSchema.Types.ObjectId,ref:"Coupon"})
     AppliedCoupon:string
+    @Prop({
+    type: String,
+    enum: Object.values(PaymentMethodEnum),
+    required: true,
+    })
+    paymentMethod: PaymentMethodEnum;
 
 }
 
