@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Controller, Post, Body, Param,Req, UseGuards, Get, Header, Query, NotFoundException } from '@nestjs/common';
 import { OrdersService } from './orders.service.js';
 import { AuthGuard } from '../common/gaurds/auth.guard.js';
 import { Types } from 'mongoose';
@@ -9,12 +9,10 @@ import type{ HUserDocument } from '../Database/models/user.model.js';
 import Stripe from 'stripe';
 import { AuthorizationGuard } from '../common/gaurds/roles.guard.js';
 import { RoleEnum } from '../common/Enum/user.enum.js';
-
-@Controller('orders')
 @UseGuards(AuthGuard,AuthorizationGuard([RoleEnum.USER,RoleEnum.ADMIN]))
+@Controller('orders')
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
-
   @Post("checkout")
   createOrder(@Body() createOrderDto: CreateOrderDto,@Req()req:Request) {
     const userId=req.user?._id as unknown as Types.ObjectId
@@ -28,7 +26,20 @@ export class OrdersController {
    const session=await this.ordersService.createCheckoutSession(orderId,userId)
    return session
   }
+// GET /orders/success  (بدون orderId أو session_id)
+  @Get('success')
+  @UseGuards(/* AuthGuard بتاعك */)
+  successDetails(@Req() req: any) {
+    return this.ordersService.getLatestOrderForUser(req.user._id);
+  }
 
-  
-  
+  // GET /orders/cancel  (لو حابب الفرونت يجيب نفس بيانات آخر طلب عند الإلغاء)
+  @Get('cancel')
+  @UseGuards(/* AuthGuard بتاعك */)
+  cancelDetails(@Req() req: any) {
+    return this.ordersService.getLatestOrderForUser(req.user._id);
+  }
+ 
+
 }
+

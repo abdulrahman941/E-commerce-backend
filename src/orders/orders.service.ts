@@ -10,7 +10,6 @@ import { OrderStatusEnum, PaymentMethodEnum } from '../common/Enum/order.enum.js
 import type { HUserDocument } from '../Database/models/user.model.js';
 import { PaymentService } from '../common/services/payment/payment.service.js';
 import Stripe from 'stripe';
-
 @Injectable()
 export class OrdersService {
   constructor(@InjectModel(Order.name)private readonly _orderModel:Model<HOrderDocument>,
@@ -64,7 +63,7 @@ if(targetCoupon){
   await this._couponModel.findByIdAndUpdate(targetCoupon._id,{$inc:{usedCount:1},$push:{usedBy:userId}})
 }
 const order=new this._orderModel({user:userId,items:orderItems,subTotal:calculatedSubTotal,discountAmount,finalTotal,shippingAddress:createOrderDto.shippingAddress,AppliedCoupon:targetCoupon?._id||null,status: createOrderDto.paymentMethod === PaymentMethodEnum.CASH 
-    ? OrderStatusEnum.PROCESSING
+    ? OrderStatusEnum.SHIPPED
     : OrderStatusEnum.PENDING, // أو حالة تانية لو فيزا زي AWAITING_PAYMENT
   paymentMethod: createOrderDto.paymentMethod,})
   console.log('order before save:', order.toObject(), 'paths:', Object.keys(this._orderModel.schema.paths));
@@ -105,6 +104,37 @@ async createCheckoutSession(orderId:Types.ObjectId,userId:Types.ObjectId):Promis
   })
   return session
 }
+async getLatestOrderForUser(userId: Types.ObjectId) {
+  const order = await this._orderModel
+    .findOne({ user: userId })
+    .sort({ createdAt: -1 })
+    .populate([
+      { path: 'items.product', select: 'name price' },
+      { path: 'AppliedCoupon', select: 'code discountPercentage' },
+    ])
+    .lean();
 
+  if (!order) {
+    throw new NotFoundException('Order not found');
+  }
 
+  return {
+    ok: true,
+    order: {
+      status: order.status,
+      paymentMethod: order.paymentMethod,
+      shippingAddress: order.shippingAddress,
+      subTotal: order.subTotal,
+      discountAmount: order.discountAmount ?? 0,
+      finalTotal: order.finalTotal,
+      coupon: order.AppliedCoupon ?? null,
+      createdAt: order.createdAt,
+      items: (order.items || []).map((item: any) => ({
+        name: item.product?.name ?? null,
+        quantity: item.quantity,
+        priceSnapshot: item.priceSnapshot,
+      })),
+    },
+  };
+}
 }

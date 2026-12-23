@@ -41,7 +41,10 @@ export class Order{
     required: true,
     })
     paymentMethod: PaymentMethodEnum;
-
+    createdAt:Date
+    updatedAt:Date
+    @Prop({ type: String, default: null })
+    stripeSessionId?: string | null;
 }
 
 export const orderSchema=SchemaFactory.createForClass(Order)
