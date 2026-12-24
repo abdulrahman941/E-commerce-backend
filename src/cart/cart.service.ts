@@ -50,6 +50,24 @@ export class CartService {
   return cart
  }
 
+  async updateItem(userId: string, productId: string, quantity: number) {
+  const cart = await this._cartModel.findOne({ user: userId });
+  if (!cart) throw new NotFoundException("cart not found for this user context session");
+
+  const item = cart.items.find((item) => item.product.toString() === productId);
+  if (!item) throw new NotFoundException("product not found in cart");
+
+  if (quantity <= 0) {
+    cart.items = cart.items.filter((item) => item.product.toString() !== productId);
+  } else {
+    item.quantity = quantity;
+  }
+
+  this.recalculateCartTotal(cart);
+
+  return (await cart.save()).populate("items.product");
+}
+
   async removeItem(userId:string,productId:string){
  const cart=await this._cartModel.findOne({user:userId})
  if(!cart) throw new NotFoundException("cart not found for this user context session")
