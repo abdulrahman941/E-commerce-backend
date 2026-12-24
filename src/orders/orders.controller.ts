@@ -39,7 +39,21 @@ export class OrdersController {
   cancelDetails(@Req() req: any) {
     return this.ordersService.getLatestOrderForUser(req.user._id);
   }
- 
+@Get(':orderId')
+  getOrderDetails(
+    @Req() req: Request,
+    @Param('orderId') orderId: string,
+  ) {
+    const user = req.user as { _id?: { toString(): string }; id?: string; role?: string };
+    const userId = user._id?.toString() ?? user.id ?? '';
 
-}
+    return this.ordersService.getOrderDetails(
+      userId,
+      orderId,
+      user.role,
+    );
+  }
+} 
+
+
 

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { Model, Types } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
@@ -10,6 +10,21 @@ import { OrderStatusEnum, PaymentMethodEnum } from '../common/Enum/order.enum.js
 import type { HUserDocument } from '../Database/models/user.model.js';
 import { PaymentService } from '../common/services/payment/payment.service.js';
 import Stripe from 'stripe';
+interface PopulatedUser {
+  _id: Types.ObjectId | string;
+  username?: string;
+  email?: string;
+}
+export interface OrderDocument {
+  _id: Types.ObjectId | string;
+  user?: Types.ObjectId | PopulatedUser | string;
+  items?: Array<{
+    product: Types.ObjectId | Record<string, unknown>;
+    quantity: number;
+  }>;
+  totalPrice?: number;
+  status?: string;
+}
 @Injectable()
 export class OrdersService {
   constructor(@InjectModel(Order.name)private readonly _orderModel:Model<HOrderDocument>,
@@ -135,6 +150,41 @@ async getLatestOrderForUser(userId: Types.ObjectId) {
         priceSnapshot: item.priceSnapshot,
       })),
     },
+  };
+}
+
+  async getOrderDetails(userId: string, orderId: string, role?: string) {
+  if (!Types.ObjectId.isValid(orderId)) {
+    throw new BadRequestException('Invalid order id');
+  }
+
+  const order = await this._orderModel
+    .findById(orderId)
+    .populate('items.product', 'name price images stock')
+    .populate('user', 'username email')
+    .lean<OrderDocument | null>();
+
+  if (!order) {
+    throw new NotFoundException('Order not found');
+  }
+
+  const rawUser = order.user;
+  let orderOwnerId = '';
+
+  if (typeof rawUser === 'object' && rawUser !== null && '_id' in rawUser) {
+    orderOwnerId = rawUser._id.toString();
+  } else if (rawUser !== undefined && rawUser !== null) {
+    orderOwnerId = rawUser.toString();
+  }
+
+  const isAdmin = (role ?? '').toUpperCase() === 'ADMIN';
+  if (!isAdmin && orderOwnerId !== userId.toString()) {
+    throw new ForbiddenException('You are not allowed to access this order');
+  }
+
+  return {
+    success: true,
+    data: order,
   };
 }
 }
