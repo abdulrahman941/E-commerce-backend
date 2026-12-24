@@ -39,6 +39,13 @@ export class OrdersController {
   cancelDetails(@Req() req: any) {
     return this.ordersService.getLatestOrderForUser(req.user._id);
   }
+  @Get() // أو @Get('all-orders') لو عايز الـ URL يكون /orders/all-orders
+getAllOrders(@Req() req: Request) {
+  const user = req.user as { _id?: { toString(): string }; id?: string; role?: string };
+  const userId = user._id?.toString() ?? user.id ?? '';
+
+  return this.ordersService.getAllOrders(userId, user.role);
+}
 @Get(':orderId')
   getOrderDetails(
     @Req() req: Request,
@@ -53,13 +60,7 @@ export class OrdersController {
       user.role,
     );
   }
-  @Get() // أو @Get('all-orders') لو عايز الـ URL يكون /orders/all-orders
-getAllOrders(@Req() req: Request) {
-  const user = req.user as { _id?: { toString(): string }; id?: string; role?: string };
-  const userId = user._id?.toString() ?? user.id ?? '';
-
-  return this.ordersService.getAllOrders(userId, user.role);
-}
+ 
 } 
 
 
