@@ -187,4 +187,14 @@ async getLatestOrderForUser(userId: Types.ObjectId) {
     data: order,
   };
 }
+async getAllOrders(userId: string, role?: string) {
+  const filter = role === 'admin' ? {} : { user: userId }; // عدل اسم الفيلد user لو مسميه userId في الـ Schema
+
+  const orders = await this._orderModel
+    .find(filter)
+    .sort({ createdAt: -1 }) // عشان الأحدث يظهر الأول
+    .exec();
+
+  return orders;
+}
 }
